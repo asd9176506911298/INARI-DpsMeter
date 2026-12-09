@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <AssemblyName>InariDpsMeter</AssemblyName>
+        <RootNamespace>InariDpsMeter</RootNamespace>
+        <Description>DPS meter for Inari (BepInEx 5, Unity Mono)</Description>
+        <Version>0.1.0</Version>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Nullable>disable</Nullable>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <NoWarn>MSB3277;CS0649</NoWarn>
+
+        <!--
+          Point this at the game folder (the one containing BepInEx/ and Inari_Data/).
+          Override on the command line:  dotnet build -p:GamePath="D:/Games/Inari"
+          If your data folder is not named Inari_Data, also pass -p:DataDir=YourGame_Data
+        -->
+        <GamePath Condition="'$(GamePath)' == '' And '$(OS)' == 'Windows_NT'">C:/Program Files (x86)/Steam/steamapps/common/Inari</GamePath>
+        <GamePath Condition="'$(GamePath)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Inari</GamePath>
+        <DataDir Condition="'$(DataDir)' == ''">Inari_Data</DataDir>
+        <ManagedDir>$(GamePath)/$(DataDir)/Managed</ManagedDir>
+
+        <!-- After building, copy the DLL into BepInEx/plugins (set to empty to disable) -->
+        <CopyDir Condition="'$(CopyDir)' == ''">$(GamePath)/BepInEx/plugins/InariDpsMeter</CopyDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
+        <Reference Include="Inari.Runtime" Publicize="true">
+            <HintPath>$(ManagedDir)/Inari.Runtime.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <!-- Types referenced by Inari.Runtime signatures; only needed so the compiler can resolve them -->
+        <Reference Include="Unity.TextMeshPro">
+            <HintPath>$(ManagedDir)/Unity.TextMeshPro.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="UnityEngine.UI">
+            <HintPath>$(ManagedDir)/UnityEngine.UI.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.InputSystem">
+            <HintPath>$(ManagedDir)/Unity.InputSystem.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+        <PackageReference Include="BepInEx.Core" Version="5.*" />
+        <!-- Compile-time only. If you hit version errors, reference the DLLs in $(ManagedDir) instead. -->
+        <PackageReference Include="UnityEngine.Modules" Version="2022.3.18" IncludeAssets="compile" />
+    </ItemGroup>
+
+    <Target Name="CopyMod" AfterTargets="PostBuildEvent" Condition="'$(CopyDir)' != ''">
+        <Message Importance="high" Text="copying $(TargetPath) to $(CopyDir) ..." />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(CopyDir)" SkipUnchangedFiles="true" />
+    </Target>
+</Project>

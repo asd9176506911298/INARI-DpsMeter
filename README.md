@@ -12,7 +12,9 @@ A Harmony Prefix records `Health`, and a Postfix computes `HealthBefore - Health
 Only `EnemyInGameEntity` and `BossInGameEntity` targets with `Sender.Source` belonging to the player are tracked, grouped and displayed by `Sender.AttackType` (`CommonAttack`, `StrongAttack`, `ShurikenBlow`, etc.).
 
 ## Installation
-1. Install BepInEx 5.4.x (x64, Mono) for the game.
+- https://github.com/BepInEx/BepInEx/releases/latest
+- BepInEx_win_x64_5.x.xx.x.zip
+1. Install BepInEx 5.z.x (x64, Mono) for the game.
 2. Place `InariDpsMeter.dll` into `BepInEx/plugins/`.
 3. Launch the game once to generate the config file at `BepInEx/config/dev.inari.dpsmeter.cfg`.
 
